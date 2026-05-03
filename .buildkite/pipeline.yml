@@ -1,0 +1,18 @@
+env:
+  MY_CANARY_SECRET: "canary-123"
+
+steps:
+  - label: "Check Env"
+    command: |
+      echo "Secret is: $MY_CANARY_SECRET"
+      echo "Socket: $BUILDKITE_AGENT_JOB_API_SOCKET"
+      echo "Token exists? ${BUILDKITE_AGENT_JOB_API_TOKEN:+yes}"
+
+  - label: "Test Job API"
+    command: |
+      curl --unix-socket "$BUILDKITE_AGENT_JOB_API_SOCKET" \
+        -H "Authorization: Bearer $BUILDKITE_AGENT_JOB_API_TOKEN" \
+        "http://job-api/api/current-job/v0/env" > result.json
+
+      echo "Checking for secret..."
+      cat result.json | grep MY_CANARY_SECRET || echo "Not found"
